@@ -22,21 +22,24 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          cache-dependency-path: |
+            **/*.gradle*
+            **/gradle-wrapper.properties
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Compile
-        run: ./gradlew --no-daemon compileJava compileTestJava
+        run: bash ./.github/scripts/gradle-with-retries.sh --no-daemon compileJava compileTestJava
 
       - name: Run tests
-        run: ./gradlew --no-daemon test
+        run: bash ./.github/scripts/gradle-with-retries.sh --no-daemon test
 
       - name: Generate JaCoCo coverage report
-        run: ./gradlew --no-daemon jacocoTestReport
+        run: bash ./.github/scripts/gradle-with-retries.sh --no-daemon jacocoTestReport
 
       - name: Run Checkstyle
-        run: ./gradlew --no-daemon checkstyleMain checkstyleTest
+        run: bash ./.github/scripts/gradle-with-retries.sh --no-daemon checkstyleMain checkstyleTest
         continue-on-error: true
 
       - name: Upload JaCoCo HTML report
